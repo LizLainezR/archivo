@@ -3,6 +3,7 @@ import jakarta.persistence.*;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 @Entity
 
@@ -10,8 +11,8 @@ import java.util.List;
 public class TaskEntity {
 @Id
 @Column (name = "task_id")
-@GeneratedValue (strategy = GenerationType.IDENTITY )
-private Long taskId;
+@GeneratedValue (strategy = GenerationType.UUID )
+private UUID task_id;
 
 @Column(name = "title")
     private String title;
