@@ -71,4 +71,51 @@
                                  onUpdate="CASCADE"/>
     </changeSet>
 
+    <changeSet id="4" author="Lizlainez">
+        <insert tableName="status_tasks">
+            <column name="status_task_id" value="a1e12345-6789-4abc-8def-123456789001"/>
+            <column name="name_status" value="PENDIENTE"/>
+            <column name="is_active" value="true"/>
+        </insert>
+        <insert tableName="status_tasks">
+            <column name="status_task_id" value="b2e12345-6789-4abc-8def-123456789002"/>
+            <column name="name_status" value="EN PROGRESO"/>
+            <column name="is_active" value="true"/>
+        </insert>
+        <insert tableName="status_tasks">
+            <column name="status_task_id" value="c3e12345-6789-4abc-8def-123456789003"/>
+            <column name="name_status" value="COMPLETADO"/>
+            <column name="is_active" value="true"/>
+        </insert>
+        <rollback>
+            <delete tableName="status_tasks">
+                <where>name_status IN ('PENDIENTE','EN PROGRESO','COMPLETADO')</where>
+            </delete>
+        </rollback>
+    </changeSet>
+        <changeSet id="5" author="lizlainez">
+            <insert tableName="users">
+                <column name="user_id" value="f47ac10b-58cc-4372-a567-0e02b2c3d479"/>
+                <column name="name" value="Admin Liz"/>
+                <column name="email" value="liz.reyes@example.com"/>
+            </insert>
+            <insert tableName="tasks">
+                <column name="task_id" valueComputed="gen_random_uuid()"/>
+                <column name="status_task_id" value="a1e12345-6789-4abc-8def-123456789001"/> <!-- FK a PENDIENTE -->
+                <column name="title" value="Configurar ambiente Quarkus"/>
+                <column name="description" value="Finalizar la configuración de Liquibase y JPA"/>
+                <column name="priority_level" valueNumeric="1"/>
+                <column name="is_archived" valueBoolean="false"/>
+                <column name="created_at" valueComputed="CURRENT_TIMESTAMP"/>
+                <column name="update_at" valueComputed="CURRENT_TIMESTAMP"/>
+            </insert>
+            <rollback>
+                <delete tableName="tasks"><where>title='Configurar ambiente Quarkus'</where></delete>
+                <delete tableName="users"><where>email='liz.reyes@example.com'</where></delete>
+            </rollback>
+        </changeSet>
+
+
 </databaseChangeLog>
+
+

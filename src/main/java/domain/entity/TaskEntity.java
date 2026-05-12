@@ -1,28 +1,63 @@
 package domain.entity;
 import jakarta.persistence.*;
-
-import java.util.ArrayList;
-import java.util.List;
 import java.util.UUID;
 
 @Entity
-
 @Table (name = "tasks")
+
+
 public class TaskEntity {
-@Id
-@Column (name = "task_id")
-@GeneratedValue (strategy = GenerationType.UUID )
-private UUID task_id;
+    @Id
+    @Column (name = "task_id")
 
-@Column(name = "title")
+    @GeneratedValue (strategy = GenerationType.UUID )
+    private UUID task_id;
+
+    @Column(name = "title")
     private String title;
-@Column (name = "description")
+    @Column (name = "description")
     private String description;
-@Column (name = "status" )
-    private boolean status;
+    @Column (name = "is_archived")
+    private boolean is_archived;
 
-@ManyToOne
-   @JoinColumn (name = "status_task_id") private StatusTask statusTask ;
+    @ManyToOne
+            @JoinColumn (name = "status_task_id") private StatusTask statusTask ;
 
+    public UUID getTaskId(){
+        return task_id;
+    }
+    public void setTaskId(UUID task_id) {
+        this.task_id = task_id;
+    }
 
+    public String getTitle(){
+        return title;
+    }
+    public void setTitle(String title){
+        this.title = title;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription( String description){
+        this.description= description;
+    }
+
+    public boolean is_Archived(){
+        return is_archived;
+    }
+
+    public void setIs_archived(boolean archived){
+        this.is_archived =archived;
+    }
+
+    public StatusTask getStatusTask(){
+        return statusTask;
+    }
+
+    public void setStatusTask (StatusTask statusTask){
+        this.statusTask =statusTask;
+    }
 }
