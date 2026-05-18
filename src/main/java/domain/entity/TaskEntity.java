@@ -8,11 +8,9 @@ import java.util.UUID;
 
 public class TaskEntity {
     @Id
-    @Column (name = "task_id")
-
+    @Column (name = "task_id", nullable = false)
     @GeneratedValue (strategy = GenerationType.UUID )
     private UUID task_id;
-
     @Column(name = "title")
     private String title;
     @Column (name = "description")
@@ -21,7 +19,7 @@ public class TaskEntity {
     private boolean is_archived;
 
     @ManyToOne
-            @JoinColumn (name = "status_task_id") private StatusTask statusTask ;
+            @JoinColumn (name = "status_task_id") private StatusTaskEntity statusTask ;
 
     public UUID getTaskId(){
         return task_id;
@@ -53,11 +51,11 @@ public class TaskEntity {
         this.is_archived =archived;
     }
 
-    public StatusTask getStatusTask(){
+    public StatusTaskEntity getStatusTask(){
         return statusTask;
     }
 
-    public void setStatusTask (StatusTask statusTask){
+    public void setStatusTask (StatusTaskEntity statusTask){
         this.statusTask =statusTask;
     }
 }

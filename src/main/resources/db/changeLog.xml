@@ -1,15 +1,12 @@
 <?xml version="1.1" encoding="UTF-8" standalone="no"?>
 <databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
-                   xmlns:ext="http://www.liquibase.org/xml/ns/dbchangelog-ext"
-                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog-ext
-                   https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-ext.xsd
-    http://www.liquibase.org/xml/ns/dbchangelog
-    https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
-
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="
+                   http://www.liquibase.org/xml/ns/dbchangelog
+                   https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
 
     <changeSet author="Liz" id="1">
-
-        <createTable tableName="users">
+            <createTable tableName="users">
             <column name="user_id" type="UUID" defaultValueComputed="gen_random_uuid()">
                 <constraints primaryKey="true" nullable="false"/>
             </column>
@@ -20,10 +17,10 @@
                 <constraints nullable="false"/>
             </column>
         </createTable>
-
     </changeSet>
+
     <changeSet author="Liz" id="2">
-        <createTable tableName="tasks">
+            <createTable tableName="tasks">
             <column name="task_id" type="UUID" defaultValueComputed="gen_random_uuid()">
                 <constraints primaryKey="true" nullable="false"/>
             </column>
@@ -50,19 +47,21 @@
     </changeSet>
 
     <changeSet id="3" author="liz">
-        <createTable tableName="status_tasks">
-            <column name="status_task_id"  type="UUID" defaultValueComputed="gen_random_uuid()">
-                <constraints primaryKey="true"/>
-            </column>
-            <column name="name_status" type="VARCHAR(60)">
-                <constraints nullable="true"/>
-            </column>
-            <column name="is_active" type="BOOLEAN" defaultValueBoolean="true">
-                <constraints nullable="false"/>
-            </column>
-        </createTable>
+             <createTable tableName="status_tasks">
+                <column name="status_task_id"  type="UUID" defaultValueComputed="gen_random_uuid()">
+                    <constraints primaryKey="true"/>
+                 </column>
+                 <column name="name_status" type="VARCHAR(60)">
+                      <constraints nullable="true"/>
+                 </column>
+                 <column name="is_active" type="BOOLEAN" defaultValueBoolean="true">
+                        <constraints nullable="false"/>
+                 </column>
+            </createTable>
+//KEYCLOCK-DOCKER- -SECURIZAR- SEGURIDAD API
 
-        <addForeignKeyConstraint baseColumnNames="status_task_id"
+
+              <addForeignKeyConstraint baseColumnNames="status_task_id"
                                  baseTableName="tasks"
                                  constraintName="fk_task_status"
                                  referencedColumnNames="status_task_id"
@@ -72,49 +71,73 @@
     </changeSet>
 
     <changeSet id="4" author="Lizlainez">
-        <insert tableName="status_tasks">
-            <column name="status_task_id" value="a1e12345-6789-4abc-8def-123456789001"/>
-            <column name="name_status" value="PENDIENTE"/>
-            <column name="is_active" value="true"/>
-        </insert>
-        <insert tableName="status_tasks">
-            <column name="status_task_id" value="b2e12345-6789-4abc-8def-123456789002"/>
-            <column name="name_status" value="EN PROGRESO"/>
-            <column name="is_active" value="true"/>
-        </insert>
-        <insert tableName="status_tasks">
-            <column name="status_task_id" value="c3e12345-6789-4abc-8def-123456789003"/>
-            <column name="name_status" value="COMPLETADO"/>
-            <column name="is_active" value="true"/>
-        </insert>
-        <rollback>
-            <delete tableName="status_tasks">
-                <where>name_status IN ('PENDIENTE','EN PROGRESO','COMPLETADO')</where>
-            </delete>
-        </rollback>
+                <insert tableName="status_tasks">
+                    <column name="status_task_id" value="a1e12345-6789-4abc-8def-123456789001"/>
+                    <column name="name_status" value="PENDIENTE"/>
+                    <column name="is_active" value="true"/>
+                </insert>
+                <insert tableName="status_tasks">
+                    <column name="status_task_id" value="b2e12345-6789-4abc-8def-123456789002"/>
+                    <column name="name_status" value="EN PROGRESO"/>
+                    <column name="is_active" value="true"/>
+                </insert>
+                <insert tableName="status_tasks">
+                    <column name="status_task_id" value="c3e12345-6789-4abc-8def-123456789003"/>
+                    <column name="name_status" value="COMPLETADO"/>
+                    <column name="is_active" value="true"/>
+                </insert>
+                <rollback>
+                    <delete tableName="status_tasks">
+                        <where>name_status IN ('PENDIENTE','EN PROGRESO','COMPLETADO')</where>
+                    </delete>
+                </rollback>
     </changeSet>
-        <changeSet id="5" author="lizlainez">
-            <insert tableName="users">
-                <column name="user_id" value="f47ac10b-58cc-4372-a567-0e02b2c3d479"/>
-                <column name="name" value="Admin Liz"/>
-                <column name="email" value="liz.reyes@example.com"/>
-            </insert>
-            <insert tableName="tasks">
-                <column name="task_id" valueComputed="gen_random_uuid()"/>
-                <column name="status_task_id" value="a1e12345-6789-4abc-8def-123456789001"/> <!-- FK a PENDIENTE -->
-                <column name="title" value="Configurar ambiente Quarkus"/>
-                <column name="description" value="Finalizar la configuración de Liquibase y JPA"/>
-                <column name="priority_level" valueNumeric="1"/>
-                <column name="is_archived" valueBoolean="false"/>
-                <column name="created_at" valueComputed="CURRENT_TIMESTAMP"/>
-                <column name="update_at" valueComputed="CURRENT_TIMESTAMP"/>
-            </insert>
-            <rollback>
+
+    <changeSet id="5" author="lizlainez">
+                <insert tableName="users">
+                    <column name="user_id" value="f47ac10b-58cc-4372-a567-0e02b2c3d479"/>
+                    <column name="name" value="Admin Liz"/>
+                    <column name="email" value="liz.reyes@example.com"/>
+                </insert>
+                <insert tableName="tasks">
+                    <column name="task_id" valueComputed="gen_random_uuid()"/>
+                    <column name="status_task_id" value="a1e12345-6789-4abc-8def-123456789001"/> <!-- FK a PENDIENTE -->
+                    <column name="title" value="Configurar ambiente Quarkus"/>
+                    <column name="description" value="Finalizar la configuración de Liquibase y JPA"/>
+                    <column name="priority_level" valueNumeric="1"/>
+                    <column name="is_archived" valueBoolean="false"/>
+                    <column name="created_at" valueComputed="CURRENT_TIMESTAMP"/>
+                    <column name="update_at" valueComputed="CURRENT_TIMESTAMP"/>
+                </insert>
+                <rollback>
                 <delete tableName="tasks"><where>title='Configurar ambiente Quarkus'</where></delete>
                 <delete tableName="users"><where>email='liz.reyes@example.com'</where></delete>
             </rollback>
-        </changeSet>
+    </changeSet>
 
+    <changeSet id="6" author="lizlainez">
+                <insert tableName="tasks">
+                    <column name="task_id" valueComputed="gen_random_uuid()"/>
+                    <column name="status_task_id" value="c3e12345-6789-4abc-8def-123456789003"/> <!-- COMPLETADA -->
+                    <column name="title" value="Dockerización de PostgreSQL"/>
+                    <column name="description" value="Configurar el archivo docker-compose.yml para persistencia local"/>
+                    <column name="priority_level" valueNumeric="1"/>
+                    <column name="is_archived" valueBoolean="true"/>
+                    <column name="created_at" valueComputed="CURRENT_TIMESTAMP"/>
+                    <column name="update_at" valueComputed="CURRENT_TIMESTAMP"/>
+                </insert>
+
+                <insert tableName="tasks">
+                    <column name="task_id" valueComputed="gen_random_uuid()"/>
+                    <column name="status_task_id" value="b2e12345-6789-4abc-8def-123456789002"/>
+                    <column name="title" value="Pruebas de Pentesting en Kali Linux"/>
+                    <column name="description" value="Validar vulnerabilidades OWASP Top 10 en los endpoints de la API"/>
+                    <column name="priority_level" valueNumeric="3"/>
+                    <column name="is_archived" valueBoolean="false"/>
+                    <column name="created_at" valueComputed="CURRENT_TIMESTAMP"/>
+                    <column name="update_at" valueComputed="CURRENT_TIMESTAMP"/>
+                </insert>
+    </changeSet>
 
 </databaseChangeLog>
 
