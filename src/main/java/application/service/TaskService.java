@@ -9,6 +9,8 @@ import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import jakarta.ws.rs.BadRequestException;
 import jakarta.ws.rs.NotFoundException;
+import jakarta.ws.rs.WebApplicationException;
+import jakarta.ws.rs.core.Response;
 
 import java.util.List;
 import java.util.UUID;
@@ -17,25 +19,33 @@ import java.util.UUID;
 
 public class TaskService {
 
-   //Constructor
+   //Construct
     private final TaskRepository taskRepository;
+
     private  final StatusTaskRepository statusTaskRepository;
-   @Inject
+
+    @Inject
+
     public TaskService(TaskRepository taskRepository, StatusTaskRepository statusTaskRepository) {
+        //REPOSITORY TASKENTITY
         this.taskRepository = taskRepository;
+        //REPOSITORY STATUSTASKENTITY
         this.statusTaskRepository= statusTaskRepository;
     }
 
+    // LIST ALL TASK --GET
     public List<TaskEntity> getAllTask(){
         return taskRepository.listAll();
     }
 
-    public List<TaskEntity> searchNameTask(String nameTask){
-       if(nameTask == null || nameTask.trim().length()>2){
-           return  List.of();
-       }
-       String name_Task="%"+ nameTask+"%";
-       return taskRepository.findByName(name_Task);
+    //LIST SEARCH NAME TASK  /GET
+    public List<TaskEntity> searchNameTask(String titleTask){
+        if(titleTask == null || titleTask.trim().length()<2)
+           throw new WebApplicationException("El nombre de la tarea debe tener al menos 2 caracteres",
+                   Response.Status.BAD_REQUEST);
+
+       String title_Task="%"+ titleTask+"%";
+       return taskRepository.findByName(title_Task);
     }
 
 
@@ -43,43 +53,45 @@ public class TaskService {
 
 
 
-   // SECCION  STATUS TASK
+   // ---------------------------------SECTION STATUS TASK-----------------------------------------
+    //CREATE NAME STATUS TASK - POST
     @Transactional
     public StatusTaskEntity createStatusTask(StatusTaskEntity statusTaskEntity) {
-       String NormalizeData= statusTaskEntity.getName_status().trim().toUpperCase();
-       statusTaskEntity.setName_status(NormalizeData);
-       if (statusTaskRepository.existsByStatusNameTask(NormalizeData)) {
-           throw new BadRequestException("El estado  " + NormalizeData + "  ya se encuenta registrado");
+       String normalizeData= statusTaskEntity.getName_status().trim().toUpperCase();
+       statusTaskEntity.setName_status(normalizeData);
+
+       if (statusTaskRepository.existsByStatusNameTask(normalizeData)) {
+           throw new BadRequestException("El estado  " + normalizeData + "  ya se encuenta registrado");
        }
 
        statusTaskRepository.persist(statusTaskEntity);
        return statusTaskEntity;
     }
-
+    // LIST ALL STATUS TASK
     @Transactional
     public List<StatusTaskEntity> getAllStatusTask(){
-       return statusTaskRepository.listAll();
+        return statusTaskRepository.listAll();
     }
+
+    // DELETE STATUS TASK
     @Transactional
     public void deleteStatusTask(UUID statusTask_id){
           boolean deleted = statusTaskRepository.deleteById(statusTask_id);
           if(!deleted){
-              throw new NotFoundException("el estado con el id "+ statusTask_id + " NO FUE ENCONTRADO" );
+              throw new NotFoundException("El estado con el id "+ statusTask_id + " NO FUE ENCONTRADO" );
           }
     }
+
+
     @Transactional
     public StatusTaskEntity updateStatusName(UUID statusTask_id, String newName) {
         // Validation 1: Validar que el nombre no venga vacío
-        if (newName == null || newName.isBlank()) {
-            throw new IllegalArgumentException("El nombre del estado no puede estar vacío.");
-        }
-
+        statusTaskRepository.findByTitleExact(newName);
         // Validation 2: Buscar si la entidad existe por ID
         StatusTaskEntity entity = statusTaskRepository.findById(statusTask_id);
         if (entity == null) {
             throw new IllegalArgumentException("No se encontró el estado con el ID proporcionado.");
         }
-
         // Validation 3: Si el nombre cambia, verificar que no exista ya otro con ese mismo nombre
         if (!entity.getName_status().equalsIgnoreCase(newName)) {
             if (statusTaskRepository.existsByStatusNameTask(newName)) {
@@ -87,10 +99,7 @@ public class TaskService {
             }
         }
 
-        // Modificar SOLO el nombre
         entity.setName_status(newName);
-
-        // En Panache, al estar en una sesión @Transactional, los cambios se guardan automáticamente al terminar el método
         return entity;
     }
 }

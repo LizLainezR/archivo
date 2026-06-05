@@ -1,4 +1,5 @@
 package domain.entity;
+import io.quarkus.hibernate.orm.panache.PanacheEntityBase;
 import jakarta.persistence.*;
 import java.util.UUID;
 
@@ -6,7 +7,7 @@ import java.util.UUID;
 @Table (name = "tasks")
 
 
-public class TaskEntity {
+public class TaskEntity extends PanacheEntityBase {
     @Id
     @Column (name = "task_id", nullable = false)
     @GeneratedValue (strategy = GenerationType.UUID )
@@ -24,6 +25,7 @@ public class TaskEntity {
     public UUID getTaskId(){
         return task_id;
     }
+
     public void setTaskId(UUID task_id) {
         this.task_id = task_id;
     }
@@ -31,6 +33,7 @@ public class TaskEntity {
     public String getTitle(){
         return title;
     }
+
     public void setTitle(String title){
         this.title = title;
     }

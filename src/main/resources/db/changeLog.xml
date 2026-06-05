@@ -17,6 +17,9 @@
                 <constraints nullable="false"/>
             </column>
         </createTable>
+        <rollback>
+            <dropTable tableName="users"></dropTable>
+        </rollback>
     </changeSet>
 
     <changeSet author="Liz" id="2">
@@ -58,8 +61,6 @@
                         <constraints nullable="false"/>
                  </column>
             </createTable>
-//KEYCLOCK-DOCKER- -SECURIZAR- SEGURIDAD API
-
 
               <addForeignKeyConstraint baseColumnNames="status_task_id"
                                  baseTableName="tasks"
@@ -139,6 +140,98 @@
                 </insert>
     </changeSet>
 
+    <changeSet id="7" author="liz">
+        <dropTable tableName="users" cascadeConstraints="true"></dropTable>
+    </changeSet>
+
+    <changeSet id="8" author="Liz">
+        <comment>CREATION TABLE MENU Sidebar</comment>
+        <createTable tableName="menu_items">
+            <column name="id" type="UUID">
+                <constraints primaryKey="true" nullable="false" primaryKeyName="pk_menu_items"></constraints>
+            </column>
+            <column name="name" type="VARCHAR(100)">
+                <constraints nullable="false"></constraints>
+            </column>
+            <column name="icon" type="VARCHAR(50)">
+                <constraints nullable="true"></constraints>
+            </column>
+            <column name="route" type="VARCHAR(255)">
+            <constraints nullable="true"></constraints>
+            </column>
+            <column name="sort_order" type="INT" defaultValue="0">
+            <constraints nullable="true"></constraints>
+            </column>
+            <column name="parent_id" type="UUID">
+                <constraints nullable="true"></constraints>
+            </column>
+        </createTable>
+        <addForeignKeyConstraint baseTableName="menu_items"
+                                 baseColumnNames="parent_id"
+                                 constraintName="fk_menu_items_parents"
+                                 referencedTableName="menu_items"
+                                 referencedColumnNames="id"
+                                 onDelete="CASCADE"/>
+        <createIndex tableName="menu_items" indexName="idx_menu_items_parents">
+            <column name="parent_id"></column>
+        </createIndex>
+        <rollback>
+            <dropTable tableName="menu_items"/>
+        </rollback>
+        <comment>Inserción de Menú Tareas y Submenú usando UUIDs fijos</comment>
+        <insert tableName="menu_items">
+            <column name="id" value="fa7b322a-1ed4-4b10-a92c-623bb6f10111"/>
+            <column name="name" value="Tareas"/>
+            <column name="icon" value="pi pi-check-square"/>
+            <column name="route" value="null"/>
+            <column name="sort_order" value="1"/>
+        </insert>
+
+        <insert tableName="menu_items">
+            <column name="id" value="bc8e453d-2fe5-4c21-b03d-734cc7f20222"/>
+            <column name="name" value="Agregar Tarea"/>
+            <column name="icon" value="pi pi-plus"/>
+            <column name="route" value="/tasks/create"/>
+            <column name="sort_order" value="1"/>
+            <column name="parent_id" value="fa7b322a-1ed4-4b10-a92c-623bb6f10111"/>
+        </insert>
+
+        <rollback>
+            <delete tableName="menu_items">
+                <where>id IN ('fa7b322a-1ed4-4b10-a92c-623bb6f10111', 'bc8e453d-2fe5-4c21-b03d-734cc7f20222')</where>
+            </delete>
+        </rollback>
+    </changeSet>
+
+
+    <changeSet id="9" author="lizlainez">
+        <comment>Añadir columna is_active para soportar Soft Delete/Desativaacion</comment>
+        <addColumn tableName="menu_items">
+            <column name="is_active" type="BOOLEAN" defaultValueBoolean="true">
+                <constraints nullable="false"></constraints>
+            </column>
+        </addColumn>
+
+        <createIndex tableName="menu_items" indexName="idx_menu items_active">
+            <column name="is_active" type="BOOLEAN" defaultValueBoolean="true"></column>
+        </createIndex>
+        <rollback>
+            <dropColumn tableName="menu_items" columnName="is_active"></dropColumn>
+        </rollback>
+    </changeSet>
+
+
+    <changeSet id="10" author="lizlainez">
+        <comment>Añadir informacion menu y submenu</comment>
+        <insert tableName="menu_items">
+            <column name="id" value="fa7b322a-1ed4-4b10-a92c-623bb6f10112"/>
+            <column name="name" value="Dashboard"/>
+            <column name="icon" value="fa-solid fa-gauge"/>
+            <column name="route" value="null"/>
+            <column name="sort_order" value="2"/>
+        </insert>
+
+    </changeSet>
 </databaseChangeLog>
 
 
