@@ -21,11 +21,8 @@ public class MenuResource {
         MenuService menuService;
         @Inject JsonWebToken jwt;
 
-            //@RolesAllowed("user")
-
-
     @GET
-    @RolesAllowed({"user","admin"})
+    @RolesAllowed("admin")
     public Response getNavbar(){
         var roles = jwt.getGroups();
         return Response.ok(menuService.getNavigationTree()).build();
