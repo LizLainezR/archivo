@@ -1,40 +1,43 @@
 package application.service;
 
-import api.resource.dto.MenuDTO;
-import domain.entity.MenuItemEntity;
-import infrastructure.repository.MenuItemRepository;
+import api.resource.dto.menuDTO;
+import domain.entity.menuItemEntity;
+import infrastructure.repository.menuItemRepository;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import jakarta.ws.rs.NotFoundException;
 
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @ApplicationScoped
 
-public class MenuService {
+public class menuService {
     @Inject
-    MenuItemRepository repositoryItemMenu;
+    menuItemRepository repositoryItemMenu;
 
-    public List<MenuDTO> getNavigationTree() {
-        List<MenuItemEntity> pool = repositoryItemMenu.findActiveMenus();
+    public List<menuDTO> getNavigationTree() {
+        // Obtenemos todos los activos una sola vez (Optimización)
+        List<menuItemEntity> allActive = repositoryItemMenu.findActiveMenus();
 
-        return pool.stream()
-                .filter(m -> m.parent == null).
-                map(root -> convertToDto(root, pool))
+        return allActive.stream()
+                .filter(m -> m.getParent() == null) // Raíces
+                .map(root -> convertToDto(root, allActive))
                 .toList();
     }
 
-    private MenuDTO convertToDto(MenuItemEntity current, List<MenuItemEntity> pool) {
-        List<MenuDTO> submenus = pool.stream()
-                .filter(m -> m.getParent() !=
-                        null && m.getParent().getId().equals(current.id)
-                ).map(child -> convertToDto(child, pool)).toList();
+    private menuDTO convertToDto(menuItemEntity current, List<menuItemEntity> pool) {
+        List<menuDTO> children = pool.stream()
+                .filter(m -> m.getParent() != null && m.getParent().getId().equals(current.getId()))
+                .map(child -> convertToDto(child, pool))
+                .toList();
 
-        return new MenuDTO(current.id, current.name, current.icon, current.route, current.sortOrder, submenus);
+        return new menuDTO(current.getId(), current.getName(), current.getIcon(),
+                current.getRoute(), current.getSortOrder(), children);
     }
-
 
 
     @Transactional

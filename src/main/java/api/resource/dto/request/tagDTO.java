@@ -1,4 +1,4 @@
-package api.resource.dto;
+package api.resource.dto.request;
 
 import java.time.LocalDateTime;
 import java.util.UUID;

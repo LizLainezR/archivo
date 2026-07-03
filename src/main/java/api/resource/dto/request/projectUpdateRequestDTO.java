@@ -1,10 +1,9 @@
-package api.resource.dto;
+package api.resource.dto.request;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
-import java.time.LocalDate;
 import java.util.UUID;
 
 public record projectUpdateRequestDTO(

@@ -1,4 +1,4 @@
 package api.resource;
 
-public class CatalogResource {
+public class catalogResource {
 }

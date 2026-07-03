@@ -1,4 +1,4 @@
-package api.resource.dto.reponse;
+package api.resource.dto.response;
 
 import java.util.UUID;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;

@@ -1,4 +1,4 @@
-package api.resource.dto;
+package api.resource.dto.request;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;

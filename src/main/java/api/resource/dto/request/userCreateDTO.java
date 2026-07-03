@@ -1,4 +1,4 @@
-package api.resource.dto;
+package api.resource.dto.request;
 
 public class userCreateDTO {
 }

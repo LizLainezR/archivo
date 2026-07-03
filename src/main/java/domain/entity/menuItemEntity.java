@@ -3,12 +3,11 @@ package domain.entity;
 import io.quarkus.hibernate.orm.panache.PanacheEntityBase;
 import jakarta.persistence.*;
 
-import java.awt.*;
 import java.util.UUID;
 
 @Entity
 @Table(name = "menu_items")
-public class MenuItemEntity extends PanacheEntityBase {
+public class menuItemEntity extends PanacheEntityBase {
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     public UUID id;
@@ -30,7 +29,7 @@ public class MenuItemEntity extends PanacheEntityBase {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "parent_id")
-    public MenuItemEntity parent;
+    public menuItemEntity parent;
 
     public UUID getId() {
         return id;
@@ -64,11 +63,11 @@ public class MenuItemEntity extends PanacheEntityBase {
         this.route = route;
     }
 
-    public MenuItemEntity getParent() {
+    public menuItemEntity getParent() {
         return parent;
     }
 
-    public void setParent(MenuItemEntity parent) {
+    public void setParent(menuItemEntity parent) {
         this.parent = parent;
     }
 

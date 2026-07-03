@@ -1,4 +1,4 @@
-package api.resource.dto.reponse;
+package api.resource.dto.response;
 
 import java.time.LocalDateTime;
 import java.util.List;

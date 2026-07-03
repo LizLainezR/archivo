@@ -1,4 +1,4 @@
 package api.resource;
 
-public class userService {
+public class userResource {
 }

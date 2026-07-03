@@ -1,86 +1,146 @@
 package domain.entity;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import org.hibernate.annotations.CreationTimestamp;
-import org.hibernate.annotations.UpdateTimestamp;
-
+import jakarta.persistence.*;
 import java.time.Instant;
 import java.util.UUID;
 
-public class userEntity {
-
+public class userAvatar {
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
-    @Column(name = "id", updatable = false, nullable = false)
     private UUID id;
 
-    @Column(name = "user_id", nullable = false, length = 36)
-    private String userId;  // Keycloak subject UUID
+    @Column(name = "user_id", nullable = false, unique = true, length = 36)
+    private String userId;
 
-    @Column(name = "s3_key", nullable = false, length = 255)
-    private String s3Key;   // Key en el bucket S3
+    @Column(name = "object_key", nullable = false, unique = true)
+    private String objectKey;
 
-    @Column(name = "s3_url", nullable = false, length = 512)
-    private String s3Url;   // URL completa para acceso
+    @Column(name = "original_filename")
+    private String originalFilename;
 
-    @Column(name = "file_name", nullable = false, length = 255)
-    private String fileName;
-
-    @Column(name = "content_type", nullable = false, length = 50)
+    @Column(name = "content_type")
     private String contentType;
 
-    @Column(name = "file_size", nullable = false)
+    @Column(name = "file_size")
     private Long fileSize;
 
-    @Column(name = "active", nullable = false)
-    private Boolean active = true;
+    @Column(name = "bucket_name")
+    private String bucketName;
 
-    @CreationTimestamp
-    @Column(name = "created_at", nullable = false, updatable = false)
-    private Instant createdAt;
+    @Column(name = "public_url")
+    private String publicUrl;
 
-    @UpdateTimestamp
-    @Column(name = "updated_at", nullable = false)
-    private Instant updatedAt;
+    @Column(name = "created_at")
+    private Instant createdAt = Instant.now();
 
-    @Column(name = "deleted_at")
-    private Instant deletedAt;
+    @Column(name = "updated_at")
+    private Instant updatedAt = Instant.now();
 
-    // Soft delete para mantener historial
-    public void softDelete() {
-        this.active = false;
-        this.deletedAt = Instant.now();
+    // ============ CONSTRUCTORES ============
+
+    public userAvatar() {}
+
+    public userAvatar(String userId, String objectKey, String originalFilename,
+                      String contentType, Long fileSize, String bucketName, String publicUrl) {
+        this.userId = userId;
+        this.objectKey = objectKey;
+        this.originalFilename = originalFilename;
+        this.contentType = contentType;
+        this.fileSize = fileSize;
+        this.bucketName = bucketName;
+        this.publicUrl = publicUrl;
     }
 
-    // Getters y Setters
+    // ============ GETTERS & SETTERS ============
+
     public UUID getId() { return id; }
-    protected void setId(UUID id) { this.id = id; }
+    public void setId(UUID id) { this.id = id; }
 
     public String getUserId() { return userId; }
-    protected void setUserId(String userId) { this.userId = userId; }
+    public void setUserId(String userId) { this.userId = userId; }
 
-    public String getS3Key() { return s3Key; }
-    protected void setS3Key(String s3Key) { this.s3Key = s3Key; }
+    public String getObjectKey() { return objectKey; }
+    public void setObjectKey(String objectKey) { this.objectKey = objectKey; }
 
-    public String getS3Url() { return s3Url; }
-    protected void setS3Url(String s3Url) { this.s3Url = s3Url; }
-
-    public String getFileName() { return fileName; }
-    protected void setFileName(String fileName) { this.fileName = fileName; }
+    public String getOriginalFilename() { return originalFilename; }
+    public void setOriginalFilename(String originalFilename) { this.originalFilename = originalFilename; }
 
     public String getContentType() { return contentType; }
-    protected void setContentType(String contentType) { this.contentType = contentType; }
+    public void setContentType(String contentType) { this.contentType = contentType; }
 
     public Long getFileSize() { return fileSize; }
-    protected void setFileSize(Long fileSize) { this.fileSize = fileSize; }
+    public void setFileSize(Long fileSize) { this.fileSize = fileSize; }
 
-    public Boolean getActive() { return active; }
-    protected void setActive(Boolean active) { this.active = active; }
+    public String getBucketName() { return bucketName; }
+    public void setBucketName(String bucketName) { this.bucketName = bucketName; }
+
+    public String getPublicUrl() { return publicUrl; }
+    public void setPublicUrl(String publicUrl) { this.publicUrl = publicUrl; }
 
     public Instant getCreatedAt() { return createdAt; }
+    public void setCreatedAt(Instant createdAt) { this.createdAt = createdAt; }
+
     public Instant getUpdatedAt() { return updatedAt; }
-    public Instant getDeletedAt() { return deletedAt; }
+    public void setUpdatedAt(Instant updatedAt) { this.updatedAt = updatedAt; }
+
+    @PreUpdate
+    public void preUpdate() {
+        this.updatedAt = Instant.now();
+    }
+
+    // ============ BUILDER MANUAL ============
+
+    public static Builder builder() {
+        return new Builder();
+    }
+
+    public static class Builder {
+        private String userId;
+        private String objectKey;
+        private String originalFilename;
+        private String contentType;
+        private Long fileSize;
+        private String bucketName;
+        private String publicUrl;
+
+        public Builder userId(String userId) {
+            this.userId = userId;
+            return this;
+        }
+
+        public Builder objectKey(String objectKey) {
+            this.objectKey = objectKey;
+            return this;
+        }
+
+        public Builder originalFilename(String originalFilename) {
+            this.originalFilename = originalFilename;
+            return this;
+        }
+
+        public Builder contentType(String contentType) {
+            this.contentType = contentType;
+            return this;
+        }
+
+        public Builder fileSize(Long fileSize) {
+            this.fileSize = fileSize;
+            return this;
+        }
+
+        public Builder bucketName(String bucketName) {
+            this.bucketName = bucketName;
+            return this;
+        }
+
+        public Builder publicUrl(String publicUrl) {
+            this.publicUrl = publicUrl;
+            return this;
+        }
+
+        public userAvatar build() {
+            return new userAvatar(userId, objectKey, originalFilename,
+                    contentType, fileSize, bucketName, publicUrl);
+        }
+    }
 }

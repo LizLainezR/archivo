@@ -4,79 +4,644 @@
                    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
                    https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
 
-    <changeSet id="1" author="liz">
+
+    <changeSet id="task-norm-001" author="liz">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="project_statuses"/></not>
+        </preConditions>
+        <createTable tableName="project_statuses">
+            <column name="project_status_id" type="UUID" defaultValueComputed="gen_random_uuid()">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="code" type="VARCHAR(20)">
+                <constraints nullable="false" unique="true"/>
+            </column>
+            <column name="display_name" type="VARCHAR(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="allow_task_creation" type="BOOLEAN" defaultValueBoolean="true">
+                <constraints nullable="false"/>
+            </column>
+            <column name="is_active" type="BOOLEAN" defaultValueBoolean="true">
+                <constraints nullable="false"/>
+            </column>
+            <column name="sort_order" type="INT" defaultValueNumeric="0"/>
+        </createTable>
+        <rollback><dropTable tableName="project_statuses"/></rollback>
+    </changeSet>
+
+    <!-- 1.2 STATUS_TASKS: Estados del workflow de tareas               -->
+    <!-- Referenciado por: tasks.status_task_id                           -->
+    <changeSet id="task-norm-002" author="liz">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="status_tasks"/></not>
+        </preConditions>
         <createTable tableName="status_tasks">
             <column name="status_task_id" type="UUID" defaultValueComputed="gen_random_uuid()">
                 <constraints primaryKey="true" nullable="false"/>
             </column>
-            <column name="name_status" type="VARCHAR(60)"/>
+            <column name="code" type="VARCHAR(20)">
+                <constraints nullable="false" unique="true"/>
+            </column>
+            <column name="name_status" type="VARCHAR(60)">
+                <constraints nullable="false" unique="true"/>
+            </column>
+            <column name="description" type="VARCHAR(255)"/>
+            <column name="sort_order" type="INT" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+            <column name="is_terminal" type="BOOLEAN" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+            <column name="is_active" type="BOOLEAN" defaultValueBoolean="true">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <rollback><dropTable tableName="status_tasks"/></rollback>
+    </changeSet>
+
+    <!-- 1.3 PRIORITY_LEVELS: Niveles de prioridad de tareas            -->
+    <!-- Referenciado por: tasks.priority_level_id                        -->
+    <changeSet id="task-norm-003" author="liz">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="priority_levels"/></not>
+        </preConditions>
+        <createTable tableName="priority_levels">
+            <column name="priority_level_id" type="UUID" defaultValueComputed="gen_random_uuid()">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="code" type="VARCHAR(20)">
+                <constraints nullable="false" unique="true"/>
+            </column>
+            <column name="display_name" type="VARCHAR(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="color_hex" type="VARCHAR(7)" defaultValue="#6B7280">
+                <constraints nullable="false"/>
+            </column>
+            <column name="sort_order" type="INT" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
             <column name="is_active" type="BOOLEAN" defaultValueBoolean="true">
                 <constraints nullable="false"/>
             </column>
         </createTable>
-        <rollback>
-            <dropTable tableName="status_tasks"/>
-        </rollback>
+        <rollback><dropTable tableName="priority_levels"/></rollback>
     </changeSet>
 
-    <changeSet id="2" author="liz">
+    <!-- 1.4 IMPACT_LEVELS: Niveles de impacto en usuarios/negocio        -->
+    <!-- Referenciado por: task_impacts.impact_level_id                   -->
+    <changeSet id="task-norm-004" author="liz">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="impact_levels"/></not>
+        </preConditions>
+        <createTable tableName="impact_levels">
+            <column name="impact_level_id" type="UUID" defaultValueComputed="gen_random_uuid()">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="code" type="VARCHAR(20)">
+                <constraints nullable="false" unique="true"/>
+            </column>
+            <column name="display_name" type="VARCHAR(60)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="sort_order" type="INT" defaultValueNumeric="0"/>
+            <column name="requires_approval" type="BOOLEAN" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+            <column name="is_active" type="BOOLEAN" defaultValueBoolean="true">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <rollback><dropTable tableName="impact_levels"/></rollback>
+    </changeSet>
+
+    <!-- 1.5 ENVIRONMENT_TYPES: Ambientes de despliegue                   -->
+    <!-- Referenciado por: task_impact_environments.environment_type_id   -->
+    <changeSet id="task-norm-005" author="liz">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="environment_types"/></not>
+        </preConditions>
+        <createTable tableName="environment_types">
+            <column name="environment_type_id" type="UUID" defaultValueComputed="gen_random_uuid()">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="code" type="VARCHAR(20)">
+                <constraints nullable="false" unique="true"/>
+            </column>
+            <column name="display_name" type="VARCHAR(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="is_active" type="BOOLEAN" defaultValueBoolean="true">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <rollback><dropTable tableName="environment_types"/></rollback>
+    </changeSet>
+
+    <!-- 1.6 ORIGIN_TYPES: Origen de la tarea (ticket, bug, reunion)      -->
+    <!-- Referenciado por: task_origins.origin_type_id                    -->
+    <changeSet id="task-norm-006" author="liz">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="origin_types"/></not>
+        </preConditions>
+        <createTable tableName="origin_types">
+            <column name="origin_type_id" type="UUID" defaultValueComputed="gen_random_uuid()">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="code" type="VARCHAR(30)">
+                <constraints nullable="false" unique="true"/>
+            </column>
+            <column name="display_name" type="VARCHAR(60)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="requires_external_id" type="BOOLEAN" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+            <column name="id_format_regex" type="VARCHAR(100)"/>
+            <column name="is_active" type="BOOLEAN" defaultValueBoolean="true">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <rollback><dropTable tableName="origin_types"/></rollback>
+    </changeSet>
+
+    <!-- ================================================================ -->
+    <!-- SECCION 2: ENTIDADES PRINCIPALES                                -->
+    <!-- Tablas que dependen de catalogos pero no de otras entidades.    -->
+    <!-- ================================================================ -->
+
+    <!-- 2.1 PROJECTS: Contenedor organizacional de tareas                -->
+    <!-- Depende de: project_statuses                                     -->
+    <!-- Referenciado por: categories, tags, tasks                        -->
+    <changeSet id="task-norm-007" author="liz">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="projects"/></not>
+        </preConditions>
+        <createTable tableName="projects">
+            <column name="project_id" type="UUID" defaultValueComputed="gen_random_uuid()">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="code" type="VARCHAR(20)">
+                <constraints nullable="false" unique="true"/>
+            </column>
+            <column name="name" type="VARCHAR(120)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="description" type="TEXT"/>
+            <column name="project_status_id" type="UUID">
+                <constraints nullable="false"/>
+            </column>
+            <column name="start_date" type="DATE"/>
+            <column name="end_date" type="DATE"/>
+            <column name="is_archived" type="BOOLEAN" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+            <column name="archived_at" type="TIMESTAMP"/>
+            <column name="archived_by" type="UUID"/>
+            <column name="created_by" type="UUID">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_by" type="UUID"/>
+            <column name="updated_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <addForeignKeyConstraint
+                baseTableName="projects"
+                baseColumnNames="project_status_id"
+                constraintName="fk_projects_status"
+                referencedTableName="project_statuses"
+                referencedColumnNames="project_status_id"
+                onDelete="RESTRICT"
+                onUpdate="CASCADE"/>
+        <createIndex tableName="projects" indexName="idx_projects_status">
+            <column name="project_status_id"/>
+        </createIndex>
+        <createIndex tableName="projects" indexName="idx_projects_archived">
+            <column name="is_archived"/>
+        </createIndex>
+        <rollback><dropTable tableName="projects"/></rollback>
+    </changeSet>
+
+    <!-- ================================================================ -->
+    <!-- SECCION 3: ENTIDADES DEPENDIENTES DE PROYECTO                   -->
+    <!-- Tablas que tienen FK a projects.                                -->
+    <!-- ================================================================ -->
+
+    <!-- 3.1 CATEGORIES: Clasificacion funcional por proyecto           -->
+    <!-- Depende de: projects (y auto-referencia)                         -->
+    <!-- Referenciado por: tasks.category_id                              -->
+    <changeSet id="task-norm-008" author="liz">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="categories"/></not>
+        </preConditions>
+        <createTable tableName="categories">
+            <column name="category_id" type="UUID" defaultValueComputed="gen_random_uuid()">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="project_id" type="UUID">
+                <constraints nullable="false"/>
+            </column>
+            <column name="name" type="VARCHAR(60)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="description" type="VARCHAR(255)"/>
+            <column name="icon" type="VARCHAR(50)"/>
+            <column name="color_hex" type="VARCHAR(7)" defaultValue="#3B82F6"/>
+            <column name="parent_category_id" type="UUID"/>
+            <column name="sort_order" type="INT" defaultValue="0"/>
+            <column name="is_active" type="BOOLEAN" defaultValueBoolean="true">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <addForeignKeyConstraint
+                baseTableName="categories"
+                baseColumnNames="project_id"
+                constraintName="fk_categories_project"
+                referencedTableName="projects"
+                referencedColumnNames="project_id"
+                onDelete="CASCADE"
+                onUpdate="CASCADE"/>
+        <addForeignKeyConstraint
+                baseTableName="categories"
+                baseColumnNames="parent_category_id"
+                constraintName="fk_categories_parent"
+                referencedTableName="categories"
+                referencedColumnNames="category_id"
+                onDelete="SET NULL"
+                onUpdate="CASCADE"/>
+        <addUniqueConstraint
+                tableName="categories"
+                columnNames="project_id,name"
+                constraintName="uk_categories_project_name"/>
+        <createIndex tableName="categories" indexName="idx_categories_project">
+            <column name="project_id"/>
+        </createIndex>
+        <createIndex tableName="categories" indexName="idx_categories_parent">
+            <column name="parent_category_id"/>
+        </createIndex>
+        <rollback><dropTable tableName="categories"/></rollback>
+    </changeSet>
+
+    <!-- 3.2 TAGS: Etiquetas clasificatorias por proyecto               -->
+    <!-- Depende de: projects                                             -->
+    <!-- Referenciado por: task_tags.tag_id (N:M)                         -->
+    <changeSet id="task-norm-009" author="liz">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="tags"/></not>
+        </preConditions>
+        <createTable tableName="tags">
+            <column name="tag_id" type="UUID" defaultValueComputed="gen_random_uuid()">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="project_id" type="UUID">
+                <constraints nullable="false"/>
+            </column>
+            <column name="name" type="VARCHAR(30)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="color_hex" type="VARCHAR(7)" defaultValue="#6B7280"/>
+            <column name="is_active" type="BOOLEAN" defaultValueBoolean="true">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <addForeignKeyConstraint
+                baseTableName="tags"
+                baseColumnNames="project_id"
+                constraintName="fk_tags_project"
+                referencedTableName="projects"
+                referencedColumnNames="project_id"
+                onDelete="CASCADE"
+                onUpdate="CASCADE"/>
+        <addUniqueConstraint
+                tableName="tags"
+                columnNames="project_id,name"
+                constraintName="uk_tags_project_name"/>
+        <createIndex tableName="tags" indexName="idx_tags_project">
+            <column name="project_id"/>
+        </createIndex>
+        <rollback><dropTable tableName="tags"/></rollback>
+    </changeSet>
+
+    <!-- ================================================================ -->
+    <!-- SECCION 4: ENTIDAD RAIZ - TASKS                                -->
+    <!-- Depende de: projects, categories, status_tasks, priority_levels -->
+    <!-- Referenciada por: todas las tablas de la seccion 5               -->
+    <!-- ================================================================ -->
+
+    <!-- 4.1 TASKS: Entidad principal del dominio                       -->
+    <changeSet id="task-norm-010" author="liz">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="tasks"/></not>
+        </preConditions>
         <createTable tableName="tasks">
             <column name="task_id" type="UUID" defaultValueComputed="gen_random_uuid()">
                 <constraints primaryKey="true" nullable="false"/>
             </column>
+            <column name="project_id" type="UUID">
+                <constraints nullable="false"/>
+            </column>
+            <column name="category_id" type="UUID">
+                <constraints nullable="false"/>
+            </column>
             <column name="status_task_id" type="UUID">
                 <constraints nullable="false"/>
             </column>
-            <column name="title" type="VARCHAR(255)">
+            <column name="priority_level_id" type="UUID">
+                <constraints nullable="false"/>
+            </column>
+            <column name="title" type="VARCHAR(120)">
                 <constraints nullable="false"/>
             </column>
             <column name="description" type="TEXT"/>
-            <column name="priority_level" type="INT">
+            <column name="description_html" type="TEXT"/>
+            <column name="assigned_to" type="UUID"/>
+            <column name="required_role" type="VARCHAR(50)">
                 <constraints nullable="false"/>
             </column>
-            <column name="is_archived" type="BOOLEAN" defaultValueBoolean="false"/>
+            <column name="start_date" type="TIMESTAMP"/>
             <column name="due_date" type="TIMESTAMP"/>
+            <column name="completed_at" type="TIMESTAMP"/>
+            <column name="is_archived" type="BOOLEAN" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+            <column name="archived_at" type="TIMESTAMP"/>
+            <column name="archived_by" type="UUID"/>
+            <column name="created_by" type="UUID">
+                <constraints nullable="false"/>
+            </column>
             <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
                 <constraints nullable="false"/>
             </column>
-            <column name="update_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+            <column name="updated_by" type="UUID"/>
+            <column name="updated_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
                 <constraints nullable="false"/>
             </column>
         </createTable>
-        <addForeignKeyConstraint baseColumnNames="status_task_id"
-                                 baseTableName="tasks"
-                                 constraintName="fk_task_status"
-                                 referencedColumnNames="status_task_id"
-                                 referencedTableName="status_tasks"
-                                 onDelete="RESTRICT"
-                                 onUpdate="CASCADE"/>
-        <rollback>
-            <dropTable tableName="tasks"/>
-        </rollback>
+        <addForeignKeyConstraint
+                baseTableName="tasks"
+                baseColumnNames="project_id"
+                constraintName="fk_tasks_project"
+                referencedTableName="projects"
+                referencedColumnNames="project_id"
+                onDelete="RESTRICT"
+                onUpdate="CASCADE"/>
+        <addForeignKeyConstraint
+                baseTableName="tasks"
+                baseColumnNames="category_id"
+                constraintName="fk_tasks_category"
+                referencedTableName="categories"
+                referencedColumnNames="category_id"
+                onDelete="RESTRICT"
+                onUpdate="CASCADE"/>
+        <addForeignKeyConstraint
+                baseTableName="tasks"
+                baseColumnNames="status_task_id"
+                constraintName="fk_tasks_status"
+                referencedTableName="status_tasks"
+                referencedColumnNames="status_task_id"
+                onDelete="RESTRICT"
+                onUpdate="CASCADE"/>
+        <addForeignKeyConstraint
+                baseTableName="tasks"
+                baseColumnNames="priority_level_id"
+                constraintName="fk_tasks_priority"
+                referencedTableName="priority_levels"
+                referencedColumnNames="priority_level_id"
+                onDelete="RESTRICT"
+                onUpdate="CASCADE"/>
+        <createIndex tableName="tasks" indexName="idx_tasks_project">
+            <column name="project_id"/>
+        </createIndex>
+        <createIndex tableName="tasks" indexName="idx_tasks_category">
+            <column name="category_id"/>
+        </createIndex>
+        <createIndex tableName="tasks" indexName="idx_tasks_status">
+            <column name="status_task_id"/>
+        </createIndex>
+        <createIndex tableName="tasks" indexName="idx_tasks_priority">
+            <column name="priority_level_id"/>
+        </createIndex>
+        <createIndex tableName="tasks" indexName="idx_tasks_assigned">
+            <column name="assigned_to"/>
+        </createIndex>
+        <createIndex tableName="tasks" indexName="idx_tasks_due_date">
+            <column name="due_date"/>
+        </createIndex>
+        <createIndex tableName="tasks" indexName="idx_tasks_required_role">
+            <column name="required_role"/>
+        </createIndex>
+        <createIndex tableName="tasks" indexName="idx_tasks_archived">
+            <column name="is_archived"/>
+        </createIndex>
+        <createIndex tableName="tasks" indexName="idx_tasks_completed">
+            <column name="completed_at"/>
+        </createIndex>
+        <rollback><dropTable tableName="tasks"/></rollback>
     </changeSet>
 
-    <changeSet id="3" author="lizlainez">
-        <insert tableName="status_tasks">
-            <column name="status_task_id" value="a1e12345-6789-4abc-8def-123456789001"/>
-            <column name="name_status" value="PENDIENTE"/>
-        </insert>
-        <insert tableName="status_tasks">
-            <column name="status_task_id" value="b2e12345-6789-4abc-8def-123456789002"/>
-            <column name="name_status" value="EN PROGRESO"/>
-        </insert>
-        <insert tableName="status_tasks">
-            <column name="status_task_id" value="c3e12345-6789-4abc-8def-123456789003"/>
-            <column name="name_status" value="COMPLETADO"/>
-        </insert>
-        <rollback>
-            <delete tableName="status_tasks">
-                <where>status_task_id IN ('a1e12345-6789-4abc-8def-123456789001', 'b2e12345-6789-4abc-8def-123456789002', 'c3e12345-6789-4abc-8def-123456789003')</where>
-            </delete>
-        </rollback>
+    <!-- ================================================================ -->
+    <!-- SECCION 5: ENTIDADES DEPENDIENTES DE TASKS                     -->
+    <!-- Tablas con FK a tasks. Deben crearse despues de tasks.           -->
+    <!-- ================================================================ -->
+
+    <!-- 5.1 TASK_CHECKLIST_ITEMS: Subtareas de una tarea                   -->
+    <!-- Depende de: tasks                                                -->
+    <changeSet id="task-norm-011" author="liz">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="task_checklist_items"/></not>
+        </preConditions>
+        <createTable tableName="task_checklist_items">
+            <column name="checklist_item_id" type="UUID" defaultValueComputed="gen_random_uuid()">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="task_id" type="UUID">
+                <constraints nullable="false"/>
+            </column>
+            <column name="content" type="VARCHAR(200)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="sort_order" type="INT" defaultValue="0">
+                <constraints nullable="false"/>
+            </column>
+            <column name="is_completed" type="BOOLEAN" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+            <column name="completed_at" type="TIMESTAMP"/>
+            <column name="completed_by" type="UUID"/>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <addForeignKeyConstraint
+                baseTableName="task_checklist_items"
+                baseColumnNames="task_id"
+                constraintName="fk_checklist_task"
+                referencedTableName="tasks"
+                referencedColumnNames="task_id"
+                onDelete="CASCADE"
+                onUpdate="CASCADE"/>
+        <createIndex tableName="task_checklist_items" indexName="idx_checklist_task">
+            <column name="task_id"/>
+        </createIndex>
+        <rollback><dropTable tableName="task_checklist_items"/></rollback>
     </changeSet>
 
-    <changeSet id="4" author="liz">
-        <comment>Create menu_items table with is_active column</comment>
+    <!-- 5.2 TASK_DEPENDENCIES: Grafo de dependencias entre tareas        -->
+    <!-- Depende de: tasks (auto-referencia)                              -->
+    <changeSet id="task-norm-012" author="liz">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="task_dependencies"/></not>
+        </preConditions>
+        <createTable tableName="task_dependencies">
+            <column name="dependency_id" type="UUID" defaultValueComputed="gen_random_uuid()">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="task_id" type="UUID">
+                <constraints nullable="false"/>
+            </column>
+            <column name="depends_on_task_id" type="UUID">
+                <constraints nullable="false"/>
+            </column>
+            <column name="dependency_type" type="VARCHAR(20)" defaultValue="blocks">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <addForeignKeyConstraint
+                baseTableName="task_dependencies"
+                baseColumnNames="task_id"
+                constraintName="fk_dep_task"
+                referencedTableName="tasks"
+                referencedColumnNames="task_id"
+                onDelete="CASCADE"
+                onUpdate="CASCADE"/>
+        <addForeignKeyConstraint
+                baseTableName="task_dependencies"
+                baseColumnNames="depends_on_task_id"
+                constraintName="fk_dep_depends_on"
+                referencedTableName="tasks"
+                referencedColumnNames="task_id"
+                onDelete="CASCADE"
+                onUpdate="CASCADE"/>
+        <addUniqueConstraint
+                tableName="task_dependencies"
+                columnNames="task_id,depends_on_task_id"
+                constraintName="uk_task_dependencies"/>
+        <rollback><dropTable tableName="task_dependencies"/></rollback>
+    </changeSet>
+
+    <!-- 5.3 TASK_HISTORY: Auditoria de cambios en tareas                   -->
+    <!-- Depende de: tasks                                                -->
+    <changeSet id="task-norm-013" author="liz">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="task_history"/></not>
+        </preConditions>
+        <createTable tableName="task_history">
+            <column name="history_id" type="UUID" defaultValueComputed="gen_random_uuid()">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="task_id" type="UUID">
+                <constraints nullable="false"/>
+            </column>
+            <column name="field_name" type="VARCHAR(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="old_value" type="TEXT"/>
+            <column name="new_value" type="TEXT"/>
+            <column name="changed_by" type="UUID">
+                <constraints nullable="false"/>
+            </column>
+            <column name="changed_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="change_reason" type="VARCHAR(255)"/>
+        </createTable>
+        <addForeignKeyConstraint
+                baseTableName="task_history"
+                baseColumnNames="task_id"
+                constraintName="fk_history_task"
+                referencedTableName="tasks"
+                referencedColumnNames="task_id"
+                onDelete="CASCADE"
+                onUpdate="CASCADE"/>
+        <createIndex tableName="task_history" indexName="idx_history_task">
+            <column name="task_id"/>
+        </createIndex>
+        <createIndex tableName="task_history" indexName="idx_history_changed">
+            <column name="changed_at"/>
+        </createIndex>
+        <rollback><dropTable tableName="task_history"/></rollback>
+    </changeSet>
+
+    <!-- 5.4 TASK_TAGS: RELATIONS N:M entre tareas y etiquetas             -->
+    <!-- Depende de: tasks, tags                                          -->
+    <changeSet id="task-norm-014" author="liz">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="task_tags"/></not>
+        </preConditions>
+        <createTable tableName="task_tags">
+            <column name="task_tag_id" type="UUID" defaultValueComputed="gen_random_uuid()">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="task_id" type="UUID">
+                <constraints nullable="false"/>
+            </column>
+            <column name="tag_id" type="UUID">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <addForeignKeyConstraint
+                baseTableName="task_tags"
+                baseColumnNames="task_id"
+                constraintName="fk_task_tags_task"
+                referencedTableName="tasks"
+                referencedColumnNames="task_id"
+                onDelete="CASCADE"
+                onUpdate="CASCADE"/>
+        <addForeignKeyConstraint
+                baseTableName="task_tags"
+                baseColumnNames="tag_id"
+                constraintName="fk_task_tags_tag"
+                referencedTableName="tags"
+                referencedColumnNames="tag_id"
+                onDelete="CASCADE"
+                onUpdate="CASCADE"/>
+        <addUniqueConstraint
+                tableName="task_tags"
+                columnNames="task_id,tag_id"
+                constraintName="uk_task_tags"/>
+        <rollback><dropTable tableName="task_tags"/></rollback>
+    </changeSet>
+
+    <!-- ================================================================ -->
+    <!-- SECCION 6: MENU DEL SISTEMA                                      -->
+    <!-- Independiente del dominio de tareas.                             -->
+    <!-- ================================================================ -->
+
+    <!-- 6.1 MENU_ITEMS: Estructura de navegacion                        -->
+    <changeSet id="task-norm-015" author="liz">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="menu_items"/></not>
+        </preConditions>
         <createTable tableName="menu_items">
             <column name="id" type="UUID">
                 <constraints primaryKey="true" nullable="false"/>
@@ -86,41 +651,191 @@
             </column>
             <column name="icon" type="VARCHAR(50)"/>
             <column name="route" type="VARCHAR(255)"/>
-            <column name="sort_order" type="INT" defaultValue="0"/>
+            <column name="sort_order" type="INT" defaultValueNumeric="0"/>
             <column name="parent_id" type="UUID"/>
             <column name="is_active" type="BOOLEAN" defaultValueBoolean="true">
                 <constraints nullable="false"/>
             </column>
         </createTable>
-        <addForeignKeyConstraint baseTableName="menu_items"
-                                 baseColumnNames="parent_id"
-                                 constraintName="fk_menu_items_parents"
-                                 referencedTableName="menu_items"
-                                 referencedColumnNames="id"
-                                 onDelete="CASCADE"/>
-        <createIndex tableName="menu_items" indexName="idx_menu_items_parents">
+        <addForeignKeyConstraint
+                baseTableName="menu_items"
+                baseColumnNames="parent_id"
+                constraintName="fk_menu_items_parent"
+                referencedTableName="menu_items"
+                referencedColumnNames="id"
+                onDelete="CASCADE"/>
+        <createIndex tableName="menu_items" indexName="idx_menu_items_parent">
             <column name="parent_id"/>
         </createIndex>
+        <rollback><dropTable tableName="menu_items"/></rollback>
+    </changeSet>
+
+    <!-- 7.1 SEED: PROJECT_STATUSES                                     -->
+    <changeSet id="task-norm-016" author="liz">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM project_statuses</sqlCheck>
+        </preConditions>
+        <insert tableName="project_statuses">
+            <column name="project_status_id" value="c3e12345-6789-4abc-8def-123456789001"/>
+            <column name="code" value="planificacion"/>
+            <column name="display_name" value="Planificación"/>
+            <column name="allow_task_creation" valueBoolean="true"/>
+            <column name="sort_order" valueNumeric="1"/>
+        </insert>
+        <insert tableName="project_statuses">
+            <column name="project_status_id" value="c3e12345-6789-4abc-8def-123456789002"/>
+            <column name="code" value="activo"/>
+            <column name="display_name" value="Activo"/>
+            <column name="allow_task_creation" valueBoolean="true"/>
+            <column name="sort_order" valueNumeric="2"/>
+        </insert>
+        <insert tableName="project_statuses">
+            <column name="project_status_id" value="c3e12345-6789-4abc-8def-123456789003"/>
+            <column name="code" value="pausado"/>
+            <column name="display_name" value="Pausado"/>
+            <column name="allow_task_creation" valueBoolean="false"/>
+            <column name="sort_order" valueNumeric="3"/>
+        </insert>
+        <insert tableName="project_statuses">
+            <column name="project_status_id" value="c3e12345-6789-4abc-8def-123456789004"/>
+            <column name="code" value="cerrado"/>
+            <column name="display_name" value="Cerrado"/>
+            <column name="allow_task_creation" valueBoolean="false"/>
+            <column name="sort_order" valueNumeric="4"/>
+        </insert>
         <rollback>
-            <dropTable tableName="menu_items"/>
+            <delete tableName="project_statuses">
+                <where>code IN ('planificacion','activo','pausado','cerrado')</where>
+            </delete>
         </rollback>
     </changeSet>
 
-    <changeSet id="5" author="lizlainez">
-        <comment>Seed initial menu and sub-menu data</comment>
+    <!-- 7.2 SEED: STATUS_TASKS                                         -->
+    <changeSet id="task-norm-017" author="liz">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM status_tasks</sqlCheck>
+        </preConditions>
+        <insert tableName="status_tasks">
+            <column name="status_task_id" value="a1e12345-6789-4abc-8def-123456789001"/>
+            <column name="code" value="POR_HACER"/>
+            <column name="name_status" value="Por Hacer"/>
+            <column name="description" value="Tarea pendiente de iniciar"/>
+            <column name="sort_order" valueNumeric="1"/>
+            <column name="is_terminal" valueBoolean="false"/>
+        </insert>
+        <insert tableName="status_tasks">
+            <column name="status_task_id" value="a1e12345-6789-4abc-8def-123456789002"/>
+            <column name="code" value="EN_PROGRESO"/>
+            <column name="name_status" value="En Progreso"/>
+            <column name="description" value="Tarea en ejecución activa"/>
+            <column name="sort_order" valueNumeric="2"/>
+            <column name="is_terminal" valueBoolean="false"/>
+        </insert>
+        <insert tableName="status_tasks">
+            <column name="status_task_id" value="a1e12345-6789-4abc-8def-123456789003"/>
+            <column name="code" value="EN_REVISION"/>
+            <column name="name_status" value="En Revisión"/>
+            <column name="description" value="Tarea en revisión de calidad"/>
+            <column name="sort_order" valueNumeric="3"/>
+            <column name="is_terminal" valueBoolean="false"/>
+        </insert>
+        <insert tableName="status_tasks">
+            <column name="status_task_id" value="a1e12345-6789-4abc-8def-123456789004"/>
+            <column name="code" value="BLOQUEADA"/>
+            <column name="name_status" value="Bloqueada"/>
+            <column name="description" value="Tarea bloqueada por dependencia"/>
+            <column name="sort_order" valueNumeric="4"/>
+            <column name="is_terminal" valueBoolean="false"/>
+        </insert>
+        <insert tableName="status_tasks">
+            <column name="status_task_id" value="a1e12345-6789-4abc-8def-123456789005"/>
+            <column name="code" value="COMPLETADA"/>
+            <column name="name_status" value="Completada"/>
+            <column name="description" value="Tarea finalizada exitosamente"/>
+            <column name="sort_order" valueNumeric="5"/>
+            <column name="is_terminal" valueBoolean="true"/>
+        </insert>
+        <insert tableName="status_tasks">
+            <column name="status_task_id" value="a1e12345-6789-4abc-8def-123456789006"/>
+            <column name="code" value="CANCELADA"/>
+            <column name="name_status" value="Cancelada"/>
+            <column name="description" value="Tarea cancelada"/>
+            <column name="sort_order" valueNumeric="6"/>
+            <column name="is_terminal" valueBoolean="true"/>
+        </insert>
+        <rollback>
+            <delete tableName="status_tasks">
+                <where>code IN ('POR_HACER','EN_PROGRESO','EN_REVISION','BLOQUEADA','COMPLETADA','CANCELADA')</where>
+            </delete>
+        </rollback>
+    </changeSet>
+
+    <!-- 7.3 SEED: PRIORITY_LEVELS                                      -->
+    <changeSet id="task-norm-018" author="liz">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM priority_levels</sqlCheck>
+        </preConditions>
+        <insert tableName="priority_levels">
+            <column name="priority_level_id" value="b2e12345-6789-4abc-8def-123456789001"/>
+            <column name="code" value="baja"/>
+            <column name="display_name" value="Baja"/>
+            <column name="color_hex" value="#22C55E"/>
+            <column name="sort_order" valueNumeric="1"/>
+        </insert>
+        <insert tableName="priority_levels">
+            <column name="priority_level_id" value="b2e12345-6789-4abc-8def-123456789002"/>
+            <column name="code" value="media"/>
+            <column name="display_name" value="Media"/>
+            <column name="color_hex" value="#EAB308"/>
+            <column name="sort_order" valueNumeric="2"/>
+        </insert>
+        <insert tableName="priority_levels">
+            <column name="priority_level_id" value="b2e12345-6789-4abc-8def-123456789003"/>
+            <column name="code" value="alta"/>
+            <column name="display_name" value="Alta"/>
+            <column name="color_hex" value="#F97316"/>
+            <column name="sort_order" valueNumeric="3"/>
+        </insert>
+        <insert tableName="priority_levels">
+            <column name="priority_level_id" value="b2e12345-6789-4abc-8def-123456789004"/>
+            <column name="code" value="critica"/>
+            <column name="display_name" value="Crítica"/>
+            <column name="color_hex" value="#EF4444"/>
+            <column name="sort_order" valueNumeric="4"/>
+        </insert>
+        <rollback>
+            <delete tableName="priority_levels">
+                <where>code IN ('baja','media','alta','critica')</where>
+            </delete>
+        </rollback>
+    </changeSet>
+
+    <!-- 7.4 SEED: MENU_ITEMS                                           -->
+    <changeSet id="task-norm-019" author="liz">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM menu_items</sqlCheck>
+        </preConditions>
         <insert tableName="menu_items">
             <column name="id" value="fa7b322a-1ed4-4b10-a92c-623bb6f10111"/>
             <column name="name" value="Tareas"/>
             <column name="icon" value="pi pi-check-square"/>
             <column name="route" value="/tasks"/>
-            <column name="sort_order" value="1"/>
+            <column name="sort_order" valueNumeric="1"/>
+        </insert>
+        <insert tableName="menu_items">
+            <column name="id" value="fa7b322a-1ed4-4b10-a92c-623bb6f10112"/>
+            <column name="name" value="Dashboard"/>
+            <column name="icon" value="pi pi-chart-line"/>
+            <column name="route" value="/dashboard"/>
+            <column name="sort_order" valueNumeric="2"/>
         </insert>
         <insert tableName="menu_items">
             <column name="id" value="bc8e453d-2fe5-4c21-b03d-734cc7f20222"/>
-            <column name="name" value="Agregar Tarea"/>
+            <column name="name" value="Crear Tarea"/>
             <column name="icon" value="pi pi-plus"/>
             <column name="route" value="/tasks/create"/>
             <column name="parent_id" value="fa7b322a-1ed4-4b10-a92c-623bb6f10111"/>
+            <column name="sort_order" valueNumeric="1"/>
         </insert>
         <insert tableName="menu_items">
             <column name="id" value="de9b433a-2fd5-4c20-a12d-844dd7f10333"/>
@@ -128,24 +843,309 @@
             <column name="icon" value="pi pi-list"/>
             <column name="route" value="/tasks/list"/>
             <column name="parent_id" value="fa7b322a-1ed4-4b10-a92c-623bb6f10111"/>
-        </insert>
-        <insert tableName="menu_items">
-            <column name="id" value="fa7b322a-1ed4-4b10-a92c-623bb6f10112"/>
-            <column name="name" value="Dashboard"/>
-            <column name="icon" value="pi pi-chart-line"/>
-            <column name="route" value="/dashboard"/>
-            <column name="sort_order" value="2"/>
-        </insert>
-        <insert tableName="menu_items">
-            <column name="id" value="ee8c544b-3fe6-4d22-b04e-955ee8f20444"/>
-            <column name="name" value="Reportes"/>
-            <column name="icon" value="pi pi-file"/>
-            <column name="route" value="/dashboard/reports"/>
-            <column name="parent_id" value="fa7b322a-1ed4-4b10-a92c-623bb6f10112"/>
+            <column name="sort_order" valueNumeric="2"/>
         </insert>
         <rollback>
             <delete tableName="menu_items">
-                <where>id IN ('fa7b322a-1ed4-4b10-a92c-623bb6f10111', 'bc8e453d-2fe5-4c21-b03d-734cc7f20222', 'de9b433a-2fd5-4c20-a12d-844dd7f10333', 'fa7b322a-1ed4-4b10-a92c-623bb6f10112', 'ee8c544b-3fe6-4d22-b04e-955ee8f20444')</where>
+                <where>id IN (
+                    'fa7b322a-1ed4-4b10-a92c-623bb6f10111',
+                    'fa7b322a-1ed4-4b10-a92c-623bb6f10112',
+                    'bc8e453d-2fe5-4c21-b03d-734cc7f20222',
+                    'de9b433a-2fd5-4c20-a12d-844dd7f10333'
+                    )</where>
+            </delete>
+        </rollback>
+    </changeSet>
+    <changeSet id="task-norm-020" author="liz">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM impact_levels</sqlCheck>
+        </preConditions>
+        <insert tableName="impact_levels">
+            <column name="impact_level_id" value="d4e12345-6789-4abc-8def-123456789001"/>
+            <column name="code" value="minimo"/>
+            <column name="display_name" value="Mínimo"/>
+            <column name="sort_order" valueNumeric="1"/>
+            <column name="requires_approval" valueBoolean="false"/>
+            <column name="is_active" valueBoolean="true"/>
+        </insert>
+        <insert tableName="impact_levels">
+            <column name="impact_level_id" value="d4e12345-6789-4abc-8def-123456789002"/>
+            <column name="code" value="bajo"/>
+            <column name="display_name" value="Bajo"/>
+            <column name="sort_order" valueNumeric="2"/>
+            <column name="requires_approval" valueBoolean="false"/>
+            <column name="is_active" valueBoolean="true"/>
+        </insert>
+        <insert tableName="impact_levels">
+            <column name="impact_level_id" value="d4e12345-6789-4abc-8def-123456789003"/>
+            <column name="code" value="medio"/>
+            <column name="display_name" value="Medio"/>
+            <column name="sort_order" valueNumeric="3"/>
+            <column name="requires_approval" valueBoolean="false"/>
+            <column name="is_active" valueBoolean="true"/>
+        </insert>
+        <insert tableName="impact_levels">
+            <column name="impact_level_id" value="d4e12345-6789-4abc-8def-123456789004"/>
+            <column name="code" value="alto"/>
+            <column name="display_name" value="Alto"/>
+            <column name="sort_order" valueNumeric="4"/>
+            <column name="requires_approval" valueBoolean="true"/>
+            <column name="is_active" valueBoolean="true"/>
+        </insert>
+        <insert tableName="impact_levels">
+            <column name="impact_level_id" value="d4e12345-6789-4abc-8def-123456789005"/>
+            <column name="code" value="critico"/>
+            <column name="display_name" value="Crítico"/>
+            <column name="sort_order" valueNumeric="5"/>
+            <column name="requires_approval" valueBoolean="true"/>
+            <column name="is_active" valueBoolean="true"/>
+        </insert>
+        <rollback>
+            <delete tableName="impact_levels">
+                <where>code IN ('minimo','bajo','medio','alto','critico')</where>
+            </delete>
+        </rollback>
+    </changeSet>
+
+    <!-- 7.6 SEED: ENVIRONMENT_TYPES -->
+    <changeSet id="task-norm-021" author="liz">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM environment_types</sqlCheck>
+        </preConditions>
+        <insert tableName="environment_types">
+            <column name="environment_type_id" value="e5e12345-6789-4abc-8def-123456789001"/>
+            <column name="code" value="dev"/>
+            <column name="display_name" value="Desarrollo"/>
+            <column name="is_active" valueBoolean="true"/>
+        </insert>
+        <insert tableName="environment_types">
+            <column name="environment_type_id" value="e5e12345-6789-4abc-8def-123456789002"/>
+            <column name="code" value="qa"/>
+            <column name="display_name" value="QA / Pruebas"/>
+            <column name="is_active" valueBoolean="true"/>
+        </insert>
+        <insert tableName="environment_types">
+            <column name="environment_type_id" value="e5e12345-6789-4abc-8def-123456789003"/>
+            <column name="code" value="staging"/>
+            <column name="display_name" value="Staging"/>
+            <column name="is_active" valueBoolean="true"/>
+        </insert>
+        <insert tableName="environment_types">
+            <column name="environment_type_id" value="e5e12345-6789-4abc-8def-123456789004"/>
+            <column name="code" value="prod"/>
+            <column name="display_name" value="Producción"/>
+            <column name="is_active" valueBoolean="true"/>
+        </insert>
+        <rollback>
+            <delete tableName="environment_types">
+                <where>code IN ('dev','qa','staging','prod')</where>
+            </delete>
+        </rollback>
+    </changeSet>
+
+    <!-- 7.7 SEED: ORIGIN_TYPES -->
+    <changeSet id="task-norm-022" author="liz">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM origin_types</sqlCheck>
+        </preConditions>
+        <insert tableName="origin_types">
+            <column name="origin_type_id" value="f6e12345-6789-4abc-8def-123456789001"/>
+            <column name="code" value="ticket"/>
+            <column name="display_name" value="Ticket de Soporte"/>
+            <column name="requires_external_id" valueBoolean="true"/>
+            <column name="id_format_regex" value="^TKT-[0-9]{4,6}$"/>
+            <column name="is_active" valueBoolean="true"/>
+        </insert>
+        <insert tableName="origin_types">
+            <column name="origin_type_id" value="f6e12345-6789-4abc-8def-123456789002"/>
+            <column name="code" value="bug"/>
+            <column name="display_name" value="Reporte de Bug"/>
+            <column name="requires_external_id" valueBoolean="true"/>
+            <column name="id_format_regex" value="^BUG-[0-9]{4,6}$"/>
+            <column name="is_active" valueBoolean="true"/>
+        </insert>
+        <insert tableName="origin_types">
+            <column name="origin_type_id" value="f6e12345-6789-4abc-8def-123456789003"/>
+            <column name="code" value="reunion"/>
+            <column name="display_name" value="Reunión"/>
+            <column name="requires_external_id" valueBoolean="false"/>
+            <column name="is_active" valueBoolean="true"/>
+        </insert>
+        <insert tableName="origin_types">
+            <column name="origin_type_id" value="f6e12345-6789-4abc-8def-123456789004"/>
+            <column name="code" value="solicitud"/>
+            <column name="display_name" value="Solicitud Directa"/>
+            <column name="requires_external_id" valueBoolean="false"/>
+            <column name="is_active" valueBoolean="true"/>
+        </insert>
+        <insert tableName="origin_types">
+            <column name="origin_type_id" value="f6e12345-6789-4abc-8def-123456789005"/>
+            <column name="code" value="incidente"/>
+            <column name="display_name" value="Incidente"/>
+            <column name="requires_external_id" valueBoolean="true"/>
+            <column name="id_format_regex" value="^INC-[0-9]{4,6}$"/>
+            <column name="is_active" valueBoolean="true"/>
+        </insert>
+        <rollback>
+            <delete tableName="origin_types">
+                <where>code IN ('ticket','bug','reunion','solicitud','incidente')</where>
+            </delete>
+        </rollback>
+    </changeSet>
+
+    <!-- 8.1 SEED: PROJECTS -->
+    <!-- 7.9 SEED: PROJECTS (datos de prueba) -->
+    <changeSet id="task-norm-024" author="liz">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM projects</sqlCheck>
+        </preConditions>
+        <insert tableName="projects">
+            <column name="project_id" value="a1e12345-6789-4abc-8def-123456789001"/>
+            <column name="code" value="PROY-001"/>
+            <column name="name" value="Sistema de Gestión de Tareas"/>
+            <column name="description" value="Desarrollo del módulo principal de gestión de tareas y proyectos"/>
+            <column name="project_status_id" value="c3e12345-6789-4abc-8def-123456789002"/>
+            <column name="start_date" valueDate="2026-01-15"/>
+            <column name="end_date" valueDate="2026-06-30"/>
+            <column name="is_archived" valueBoolean="false"/>
+            <column name="created_by" value="fa7b322a-1ed4-4b10-a92c-623bb6f10111"/>
+            <column name="created_at" valueDate="2026-06-26"/>
+            <column name="updated_at" valueDate="2026-06-26"/>
+        </insert>
+        <insert tableName="projects">
+            <column name="project_id" value="a1e12345-6789-4abc-8def-123456789002"/>
+            <column name="code" value="PROY-002"/>
+            <column name="name" value="Portal Web Corporativo"/>
+            <column name="description" value="Rediseño del portal web institucional"/>
+            <column name="project_status_id" value="c3e12345-6789-4abc-8def-123456789001"/>
+            <column name="start_date" valueDate="2026-02-01"/>
+            <column name="end_date" valueDate="2026-08-15"/>
+            <column name="is_archived" valueBoolean="false"/>
+            <column name="created_by" value="fa7b322a-1ed4-4b10-a92c-623bb6f10111"/>
+            <column name="created_at" valueDate="2026-06-26"/>
+            <column name="updated_at" valueDate="2026-06-26"/>
+        </insert>
+        <insert tableName="projects">
+            <column name="project_id" value="a1e12345-6789-4abc-8def-123456789003"/>
+            <column name="code" value="PROY-003"/>
+            <column name="name" value="App Móvil de Ventas"/>
+            <column name="description" value="Aplicación móvil para el equipo de ventas"/>
+            <column name="project_status_id" value="c3e12345-6789-4abc-8def-123456789002"/>
+            <column name="start_date" valueDate="2026-03-10"/>
+            <column name="end_date" valueDate="2026-12-20"/>
+            <column name="is_archived" valueBoolean="false"/>
+            <column name="created_by" value="fa7b322a-1ed4-4b10-a92c-623bb6f10112"/>
+            <column name="created_at" valueDate="2026-06-26"/>
+            <column name="updated_at" valueDate="2026-06-26"/>
+        </insert>
+        <rollback>
+            <delete tableName="projects">
+                <where>code IN ('PROY-001','PROY-002','PROY-003')</where>
+            </delete>
+        </rollback>
+    </changeSet>
+    <!-- 7.10 SEED: CATEGORIES -->
+    <changeSet id="task-norm-025" author="liz">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM categories</sqlCheck>
+        </preConditions>
+        <insert tableName="categories">
+            <column name="category_id" value="b2e12345-6789-4abc-8def-123456789001"/>
+            <column name="project_id" value="a1e12345-6789-4abc-8def-123456789001"/>
+            <column name="name" value="Backend"/>
+            <column name="description" value="Tareas de desarrollo backend"/>
+            <column name="color_hex" value="#3B82F6"/>
+            <column name="sort_order" valueNumeric="1"/>
+            <column name="is_active" valueBoolean="true"/>
+            <column name="created_at" valueDate="2026-06-26"/>
+        </insert>
+        <insert tableName="categories">
+            <column name="category_id" value="b2e12345-6789-4abc-8def-123456789002"/>
+            <column name="project_id" value="a1e12345-6789-4abc-8def-123456789001"/>
+            <column name="name" value="Frontend"/>
+            <column name="description" value="Tareas de desarrollo frontend"/>
+            <column name="color_hex" value="#10B981"/>
+            <column name="sort_order" valueNumeric="2"/>
+            <column name="is_active" valueBoolean="true"/>
+            <column name="created_at" valueDate="2026-06-26"/>
+        </insert>
+        <insert tableName="categories">
+            <column name="category_id" value="b2e12345-6789-4abc-8def-123456789003"/>
+            <column name="project_id" value="a1e12345-6789-4abc-8def-123456789001"/>
+            <column name="name" value="Base de Datos"/>
+            <column name="description" value="Tareas de modelado y migración"/>
+            <column name="color_hex" value="#8B5CF6"/>
+            <column name="sort_order" valueNumeric="3"/>
+            <column name="is_active" valueBoolean="true"/>
+            <column name="created_at" valueDate="2026-06-26"/>
+        </insert>
+        <insert tableName="categories">
+            <column name="category_id" value="b2e12345-6789-4abc-8def-123456789004"/>
+            <column name="project_id" value="a1e12345-6789-4abc-8def-123456789002"/>
+            <column name="name" value="Diseño UI"/>
+            <column name="description" value="Mockups y prototipos"/>
+            <column name="color_hex" value="#F59E0B"/>
+            <column name="sort_order" valueNumeric="1"/>
+            <column name="is_active" valueBoolean="true"/>
+            <column name="created_at" valueDate="2026-06-26"/>
+        </insert>
+        <rollback>
+            <delete tableName="categories">
+                <where>category_id IN (
+                    'b2e12345-6789-4abc-8def-123456789001',
+                    'b2e12345-6789-4abc-8def-123456789002',
+                    'b2e12345-6789-4abc-8def-123456789003',
+                    'b2e12345-6789-4abc-8def-123456789004'
+                    )</where>
+            </delete>
+        </rollback>
+    </changeSet>
+
+    <!-- 7.11 SEED: TAGS -->
+    <changeSet id="task-norm-026" author="liz">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM tags</sqlCheck>
+        </preConditions>
+        <insert tableName="tags">
+            <column name="tag_id" value="c3e12345-6789-4abc-8def-123456789001"/>
+            <column name="project_id" value="a1e12345-6789-4abc-8def-123456789001"/>
+            <column name="name" value="urgente"/>
+            <column name="color_hex" value="#EF4444"/>
+            <column name="is_active" valueBoolean="true"/>
+            <column name="created_at" valueDate="2026-06-26"/>
+        </insert>
+        <insert tableName="tags">
+            <column name="tag_id" value="c3e12345-6789-4abc-8def-123456789002"/>
+            <column name="project_id" value="a1e12345-6789-4abc-8def-123456789001"/>
+            <column name="name" value="bug"/>
+            <column name="color_hex" value="#DC2626"/>
+            <column name="is_active" valueBoolean="true"/>
+            <column name="created_at" valueDate="2026-06-26"/>
+        </insert>
+        <insert tableName="tags">
+            <column name="tag_id" value="c3e12345-6789-4abc-8def-123456789003"/>
+            <column name="project_id" value="a1e12345-6789-4abc-8def-123456789001"/>
+            <column name="name" value="mejora"/>
+            <column name="color_hex" value="#22C55E"/>
+            <column name="is_active" valueBoolean="true"/>
+            <column name="created_at" valueDate="2026-06-26"/>
+        </insert>
+        <insert tableName="tags">
+            <column name="tag_id" value="c3e12345-6789-4abc-8def-123456789004"/>
+            <column name="project_id" value="a1e12345-6789-4abc-8def-123456789002"/>
+            <column name="name" value="diseño"/>
+            <column name="color_hex" value="#EC4899"/>
+            <column name="is_active" valueBoolean="true"/>
+            <column name="created_at" valueDate="2026-06-26"/>
+        </insert>
+        <rollback>
+            <delete tableName="tags">
+                <where>tag_id IN (
+                    'c3e12345-6789-4abc-8def-123456789001',
+                    'c3e12345-6789-4abc-8def-123456789002',
+                    'c3e12345-6789-4abc-8def-123456789003',
+                    'c3e12345-6789-4abc-8def-123456789004'
+                    )</where>
             </delete>
         </rollback>
     </changeSet>
